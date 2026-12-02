@@ -18,8 +18,9 @@ class BashRender:
             [symbols[tile] for tile in row]
             for row in json_state["level"]["tiles"]
         ]
+        appearances = {"player": "P", "sphinx": "S"}
         for entity in json_state["entities"]:
-            symbol = "P" if entity["appearance"] == "player" else "?"
+            symbol = appearances.get(entity["appearance"], "?")
             rows[entity["y"]][entity["x"]] = symbol
         lines = ["".join(row) for row in rows]
         lines.append(f"Turn: {json_state['turn']}")

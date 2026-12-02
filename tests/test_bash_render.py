@@ -2,7 +2,12 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
+from gridworld.controllers.controller import Controller
+from gridworld.engine import Engine
+from gridworld.models.level import Level
 from gridworld.views.bash_render import BashRender
+from gridworld.views.s4_bash_render import S4BashRender
+from tests.helpers import RecordingRenderer, ScriptedInput
 
 
 def test_render_known_state_without_side_effects(capsys):
@@ -24,6 +29,13 @@ def test_entities_are_drawn_in_order():
     assert renderer.state_to_string(state).splitlines()[1] == "#P.#.E#"
     state["entities"].reverse()
     assert renderer.state_to_string(state).splitlines()[1] == "#?.#.E#"
+
+
+def test_sphinx_is_drawn_as_s_on_the_exit():
+    level = Level.load("levels/sphinx.json")
+    state = Engine(level, Controller(ScriptedInput([])), RecordingRenderer()).get_state()
+    for renderer in (BashRender(), S4BashRender()):
+        assert renderer.state_to_string(state).splitlines()[1] == "#P...S#"
 
 
 def test_update_converts_then_refreshes_once(monkeypatch):
