@@ -1,4 +1,5 @@
 import json
+from copy import deepcopy
 
 from gridworld.contracts import EntityState, LevelState
 from gridworld.models.tile import Tile
@@ -46,6 +47,7 @@ class Level:
             if data.get("sphinx", False) else None
         )
         self.start = (data["start"]["x"], data["start"]["y"])
+        self.actor_specs = deepcopy(data.get("actors", []))   # S4-05: old maps have none
         self.tiles = [
             [Tile("wall" if cell == "#" else "floor") for cell in row]
             for row in grid
@@ -99,3 +101,7 @@ class Level:
             "height": self.height,
             "tiles": [[tile.to_state() for tile in row] for row in self.tiles],
         }
+
+    def get_actor_specs(self) -> list[dict]:
+        """Return an independent copy of the actor descriptions of the map."""
+        return deepcopy(self.actor_specs)

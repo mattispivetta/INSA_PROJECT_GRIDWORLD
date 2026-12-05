@@ -1,9 +1,11 @@
 from gridworld.contracts import EntityState
+from gridworld.s4.invincibility import Invincibility
 
 
 class Player:
     def __init__(self, x: int, y: int) -> None:
         self.move_to(x, y)
+        self.invincibility = Invincibility()
 
     def get_position(self) -> tuple[int, int]:
         return self.x, self.y
@@ -20,5 +22,5 @@ class Player:
             "kind": "player",
             "x": self.x,
             "y": self.y,
-            "appearance": "player",
+            "appearance": "player.invincible" if self.invincibility.remaining > 0 else "player",
         }

@@ -6,9 +6,10 @@ import subprocess
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-DIRECTORIES = ("gridworld", "levels", "scenarios", "tests")
+DIRECTORIES = ("gridworld", "levels", "scenarios", "tests", "testing", "web-renderer")
 EXTENSIONS = {".py", ".json", ".txt", ".png", ".svg", ".jpg", ".jpeg", ".ttf", ".wav", ".ogg"}
-EXCLUDED = {"__pycache__", ".venv", "venv", ".pytest_cache"}
+EXTENSIONS |= {".html", ".css", ".js", ".mjs", ".glb", ".md"}
+EXCLUDED = {"__pycache__", ".venv", "venv", ".pytest_cache", "node_modules"}
 
 
 def main():
@@ -26,7 +27,7 @@ def main():
             raise FileNotFoundError(f"Missing directory: {name}")
         for path in folder.rglob("*"):
             relative = path.relative_to(folder)
-            if path.is_file() and path.suffix in EXTENSIONS and not any(
+            if path.is_file() and (path.suffix in EXTENSIONS or path.name == "LICENSE") and not any(
                 part.startswith(".") or part in EXCLUDED for part in relative.parts
             ):
                 if path.is_symlink() or not path.resolve().is_relative_to(ROOT.resolve()):
