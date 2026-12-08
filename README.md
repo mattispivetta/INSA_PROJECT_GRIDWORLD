@@ -106,6 +106,56 @@ It contains no virtual environment, cache or LLM weights. The
 and the [LLM setup](https://davidbert.github.io/OutilsNumeriques/s2/llm/) remain separate.
 This is an Actions artifact, not a release, tag or deployment.
 
+## Play in the browser with Docker (S5)
+
+One Compose file starts the whole game: **browser → front → engine → ollama**.
+Only the front publishes a port: <http://127.0.0.1:18080/>.
+
+**Prerequisites:** Docker Desktop (or Docker Engine with Compose v2) running, and a clone of
+this repository. The first start downloads the images (Python, Node, Ollama) and the model
+weights, a few GB in total: allow time and a network connection.
+
+**Map and route:** the engine opens `levels/sphinx.json`. Press the right arrow four times
+(`east east east east`) to reach the sphinx in front of the exit, then answer its riddle.
+
+### First start with the real model
+
+```sh
+docker volume create gridworld-s5-models
+docker compose up -d ollama
+docker compose exec ollama ollama list
+# Only if the model is missing (the engine uses the model set in gridworld/llm_support.py):
+docker compose exec ollama ollama pull qwen2.5:1.5b-instruct-q4_K_M
+docker compose up -d --build
+docker compose ps
+docker compose logs --tail 20 engine ollama
+```
+
+If `ollama list` cannot connect yet, wait a few seconds and retry. The engine prepares a riddle
+before opening its HTTP port, so the model must be present before `docker compose up -d --build`.
+Open <http://127.0.0.1:18080/> and leave the **API connection** field empty.
+
+### Quick check without a model (simulated sphinx)
+
+```sh
+docker volume create gridworld-s5-models
+docker compose --env-file docker/smoke.env up -d --build engine front
+uv run python tools/check_s5.py east east east east   # prints Victory!
+docker compose --env-file docker/smoke.env down
+```
+
+CI runs the same check on every push.
+
+### Stop and restart
+
+```sh
+docker compose down          # stops the game; the external volume keeps the weights
+docker compose up -d         # restarts with the saved model, no new download
+```
+
+Intentional full removal of the weights, after `docker compose down`:
+`docker volume rm gridworld-s5-models`. Ollama on its own: see [docker/ollama.md](docker/ollama.md).
+
 ## Contributors
 Marie Portal
 Eve 

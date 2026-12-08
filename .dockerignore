@@ -1,0 +1,11 @@
+# Fichiers jamais envoyés à Docker pour construire l'image du moteur (S5-01).
+.git
+.github
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+dist
+docs
+s4-preview
+web-renderer/node_modules

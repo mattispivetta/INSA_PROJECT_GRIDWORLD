@@ -23,6 +23,20 @@ jobs:
         run: uv run ruff check gridworld tests
       - name: Run all game tests
         run: uv run python -m pytest -q
+      - name: Start the browser game with the simulated sphinx
+        run: |
+          docker volume create gridworld-s5-models
+          docker compose --env-file docker/smoke.env up -d --build engine front
+      - name: Reach the exit through the front proxy
+        run: uv run python tools/check_s5.py east east east east
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --tail 50 engine front
+      - name: Remove the CI game
+        if: always()
+        run: |
+          docker compose down
+          docker volume rm gridworld-s5-models
 
   delivery:
     needs: tests

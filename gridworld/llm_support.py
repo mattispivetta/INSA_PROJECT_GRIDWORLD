@@ -1,5 +1,6 @@
 """Supplied prompts, JSON validation and CPU-only Ollama transport."""
 import json
+import os
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
@@ -17,6 +18,12 @@ SCHEMAS = {
 }
 
 
+def chat_url():
+    """S5-03: Ollama address from OLLAMA_BASE_URL (http://ollama:11434 in Compose)."""
+    base = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
+    return base + "/api/chat"
+
+
 def llm_json(prompt, data, kind):
     """Return a validated dictionary, or raise RuntimeError handled by the server."""
     properties = SCHEMAS[kind]
@@ -28,7 +35,7 @@ def llm_json(prompt, data, kind):
                    "required": list(properties), "additionalProperties": False},
         "options": {"num_gpu": 0, "num_ctx": 4096, "num_predict": 256, "temperature": 0},
     }
-    request = Request("http://127.0.0.1:11434/api/chat",
+    request = Request(chat_url(),
                       data=json.dumps(payload).encode(),
                       headers={"Content-Type": "application/json"})
     try:

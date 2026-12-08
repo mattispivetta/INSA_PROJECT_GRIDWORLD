@@ -1,0 +1,25 @@
+# S5-04 — Le jeu complet : navigateur -> front -> engine -> ollama.
+# Seul le front publie un port : http://127.0.0.1:18080/
+services:
+  engine:
+    build:
+      context: .
+      dockerfile: docker/engine/Dockerfile
+    image: gridworld-engine:s5
+    command: --level levels/sphinx.json ${SPHINX_ARGS:-}
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+  front:
+    build: ./web-renderer
+    image: gridworld-front:s5
+    command: ["--api", "http://engine:8000"]
+    ports:
+      - "127.0.0.1:18080:8080"
+  ollama:
+    image: ollama/ollama:0.12.6
+    volumes:
+      - models:/root/.ollama
+volumes:
+  models:
+    external: true
+    name: gridworld-s5-models

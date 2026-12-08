@@ -71,8 +71,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Port must be between 1 and 65535.');
   const server = createRendererServer({demo, api});
   server.on('error', failure => { console.error(failure.message); process.exitCode = 1; });
-  server.listen(port, '127.0.0.1', () => {
-    console.log(`Gridworld: http://127.0.0.1:${port}/${demo ? '?demo=1' : ''}`);
+  // S5-02: FRONT_BIND=0.0.0.0 in the image lets the published port reach this server.
+  const host = process.env.FRONT_BIND || '127.0.0.1';
+  server.listen(port, host, () => {
+    console.log(`Gridworld: http://${host}:${port}/${demo ? '?demo=1' : ''}`);
     console.log(demo ? 'Teacher demo. Restart this process for a new game.' : api ? `Proxying /api to ${api}` : 'Static renderer. Configure an API or open /preview.html for fixtures.');
   });
 }
